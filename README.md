@@ -36,6 +36,11 @@ My robot weighs 1.03 kg, and its centre of mass is 68 mm above the wheel axle.
 
 ## Wiring
 
+> **This fork runs on the balancer-controller v1.0 PCB**, which uses a different pin map from the perfboard below:
+> motor EN on 27, left PWM on 32 / 33, left encoder on 37 / 17, right encoder on 38 / 13, battery sense on 36 through
+> 100 kOhm / 22 kOhm. The pins at the top of `src/config.h` are the ones that count. The PCB also feeds a 3S LiPo
+> without a protection board, so START is refused below 10.8 V and the motors stop after 3 s below 10.2 V.
+
 ![Wiring diagram](docs/images/wiring.png)
 
 There is also a [PDF](docs/wiring.pdf) for zooming in. The T-Display is drawn from the side of its display, with the USB

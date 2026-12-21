@@ -16,6 +16,7 @@ const char *cutName(Cut cut) {
     case Cut::SampleLost:    return "IMU lost";
     case Cut::SamplesMissed: return "samples missed";
     case Cut::NoPower:       return "battery off";
+    case Cut::BatteryEmpty:  return "battery empty";
     case Cut::SensorFault:   return "IMU fault";
     default:                 return "";
     }
@@ -25,6 +26,7 @@ const char *refusalName(Refusal refusal) {
     switch (refusal) {
     case Refusal::NoGyroBias:  return "keep still 1 s";
     case Refusal::NoPower:     return "battery off";
+    case Refusal::BatteryLow:  return "battery low";
     case Refusal::NoSample:    return "IMU silent";
     case Refusal::SensorFault: return "IMU fault";
     default:                   return "";

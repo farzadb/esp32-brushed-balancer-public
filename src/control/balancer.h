@@ -23,7 +23,13 @@ void balancerNoSample();
 // Called by safety.cpp at the moment the mode changes: all loops start afresh.
 void balancerOnModeChange(Mode mode);
 
-void balancerSetBattery(float volts, bool packOff);
+struct BatteryState {
+    float volts;
+    bool off;               // switched off: below NO_POWER_V
+    bool low;               // too low to start: below LOW_BATTERY_START_V
+    bool empty;             // below LOW_BATTERY_STOP_V for LOW_BATTERY_STOP_MS
+};
+void balancerSetBattery(const BatteryState &battery);
 
 // Fills in what the robot is doing and what the controllers ask for.
 void balancerFillState(ControlState &state);

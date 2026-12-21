@@ -100,6 +100,8 @@ static void tryToArm(const SafetyInput &in) {
         refuse(Refusal::NoGyroBias);
     } else if (in.packOff) {
         refuse(Refusal::NoPower);
+    } else if (in.packLow) {
+        refuse(Refusal::BatteryLow);
     } else {
         setMode(Mode::Armed);
     }
@@ -129,6 +131,8 @@ void safetyStep(const SafetyInput &in) {
 
     if (in.packOff && mode != Mode::Idle) {
         cut(Cut::NoPower);
+    } else if (in.packEmpty && mode != Mode::Idle) {
+        cut(Cut::BatteryEmpty);
     }
     if (sensorFault != SensorFault::None && mode != Mode::Idle) {
         cut(Cut::SensorFault);

@@ -5,8 +5,8 @@
 //        +------STOP-------+----------STOP, or any cut-----------+
 //
 // The motors run only in BALANCING. They are cut when the robot falls, when the IMU stops answering or too many of its
-// samples are missed, when the IMU is found to be set up wrong, when the battery is switched off, and when the
-// watchdog fires.
+// samples are missed, when the IMU is found to be set up wrong, when the battery is switched off or runs
+// flat, and when the watchdog fires.
 //
 // A cut always ends in IDLE, never in ARMED: after a fall the robot must not start by itself in the hands that pick
 // it up.
@@ -23,6 +23,8 @@ struct SafetyInput {
     float fallAngle;                // deg: the parameter `fall`
     bool gyroBiasTaken;
     bool packOff;
+    bool packLow;                   // too low to start
+    bool packEmpty;                 // low for long enough that the motors must stop
     uint32_t missedSamples;         // samples that came and went unread before this one
     uint32_t lateSamplesInARow;     // steps in a row at which the sample was already waiting
     bool firstStep;                 // the first sample since boot

@@ -37,6 +37,8 @@ static float v = 0;                     // m/s
 static float x = 0;                     // m, since the last change of mode
 static float vBat = 0;                  // V
 static bool packOff = false;
+static bool packLow = false;
+static bool packEmpty = false;
 
 // The PID cascade. Its outer loops run less often than the angle loop, so their outputs are kept in between.
 static float vRef = 0;                  // m/s: the position loop asks for this speed
@@ -101,6 +103,8 @@ static void checkSafety(const SampleTiming &timing) {
     in.fallAngle = params.fall;
     in.gyroBiasTaken = attitude.biasCount > 0;
     in.packOff = packOff;
+    in.packLow = packLow;
+    in.packEmpty = packEmpty;
     in.missedSamples = timing.missedSamples;
     in.lateSamplesInARow = timing.lateSamplesInARow;
     in.firstStep = timing.first;
@@ -270,9 +274,11 @@ void balancerNoSample() {
     }
 }
 
-void balancerSetBattery(float volts, bool off) {
-    vBat = volts;
-    packOff = off;
+void balancerSetBattery(const BatteryState &battery) {
+    vBat = battery.volts;
+    packOff = battery.off;
+    packLow = battery.low;
+    packEmpty = battery.empty;
 }
 
 // --- The state for the screen and the web page ---
