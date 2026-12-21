@@ -27,6 +27,7 @@ constexpr BaseType_t  TASK_CORE     = 1;
 
 constexpr uint32_t BATTERY_EVERY  = 5;          // steps: 10 ms
 constexpr uint32_t PACK_OFF_READS = 2;          // low readings in a row: one glitch of the ADC is not an empty pack
+constexpr uint32_t PACK_EMPTY_READS = LOW_BATTERY_STOP_MS / (BATTERY_EVERY * 1000 / IMU_RATE_HZ);
 
 static ControlState state = {};                 // the task's own copy of what it publishes
 
@@ -76,14 +77,23 @@ static void updateHealth(uint32_t missed, uint32_t gapUs, uint32_t latencyUs) {
 
 static void readBattery() {
     static uint32_t steps = 0;
+    static uint32_t offReads = 0;
     static uint32_t lowReads = 0;
+    static uint32_t emptyReads = 0;
     if (++steps < BATTERY_EVERY) {
         return;
     }
     steps = 0;
     const float volts = batteryRead();
-    lowReads = volts < NO_POWER_V ? lowReads + 1 : 0;
-    balancerSetBattery(volts, lowReads >= PACK_OFF_READS);
+    offReads = volts < NO_POWER_V ? offReads + 1 : 0;
+    lowReads = volts < LOW_BATTERY_START_V ? lowReads + 1 : 0;
+    emptyReads = volts < LOW_BATTERY_STOP_V ? emptyReads + 1 : 0;
+    BatteryState battery;
+    battery.volts = volts;
+    battery.off = offReads >= PACK_OFF_READS;
+    battery.low = lowReads >= PACK_OFF_READS;
+    battery.empty = emptyReads >= PACK_EMPTY_READS;
+    balancerSetBattery(battery);
 }
 
 static void processSample(const ImuSample &sample, const SampleArrival &arrival) {

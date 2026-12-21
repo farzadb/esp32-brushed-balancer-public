@@ -15,27 +15,32 @@
 
 #include <Arduino.h>
 
-// --- Pins (LilyGO / TTGO T-Display), see the wiring in README.md ---
+// --- Pins (LilyGO / TTGO T-Display), as routed on the balancer-controller v1.0 PCB ---
+//
+// The PCB uses a different pin map from the perfboard in README.md. Everything that plugs into it is listed here with
+// its connector, so this block is the one place to look when wiring the robot.
 
-// I2C bus of the MPU-6500. 4.7 kOhm pull-ups to 3.3 V on both lines.
+// I2C bus of the MPU-6500, socket J1. The PCB has no pull-ups of its own: the ones on the MPU module are used.
 constexpr int PIN_I2C_SDA = 21;
 constexpr int PIN_I2C_SCL = 22;
 
 // Two BTS7960 (IBT_2) motor drivers with two PWM inputs each, one per direction. They share the enable pin.
-constexpr int PIN_MOTOR_EN         = 17;    // R_EN + L_EN of both modules, 10 kOhm to GND keeps it off at reset
-constexpr int PIN_LEFT_MOTOR_RPWM  = 27;
-constexpr int PIN_LEFT_MOTOR_LPWM  = 13;
+// J2 is the left driver, J3 the right one: pin 1 RPWM, pin 2 LPWM, pins 3 and 4 R_EN and L_EN.
+constexpr int PIN_MOTOR_EN         = 27;    // R_EN + L_EN of both modules, R3 (10 kOhm to GND) keeps it off at reset
+constexpr int PIN_LEFT_MOTOR_RPWM  = 32;
+constexpr int PIN_LEFT_MOTOR_LPWM  = 33;
 constexpr int PIN_RIGHT_MOTOR_RPWM = 25;
 constexpr int PIN_RIGHT_MOTOR_LPWM = 26;
 
-// Hall encoders on the motor shafts. GPIO36-39 can only be inputs and have no internal pull resistors.
+// Hall encoders on the motor shafts, J4 (left) and J5 (right): GND, C1 (A), C2 (B), 3.3 V.
+// On the T-Display GPIO37 and GPIO38 are each tied to a neighbour by 270 pF; at these edge rates that does no harm.
 constexpr int PIN_LEFT_ENCODER_A  = 37;
-constexpr int PIN_LEFT_ENCODER_B  = 38;
-constexpr int PIN_RIGHT_ENCODER_A = 36;
-constexpr int PIN_RIGHT_ENCODER_B = 39;
+constexpr int PIN_LEFT_ENCODER_B  = 17;
+constexpr int PIN_RIGHT_ENCODER_A = 38;
+constexpr int PIN_RIGHT_ENCODER_B = 13;
 
-constexpr int PIN_BATTERY_SENSE = 32;       // the 3S pack through a 100 kOhm / 20 kOhm divider
-constexpr int PIN_BUZZER        = 2;        // active buzzer, HIGH sounds it; this pin must be LOW at reset
+constexpr int PIN_BATTERY_SENSE = 36;       // the 3S pack through R1 / R2, a 100 kOhm / 22 kOhm divider, and C1
+constexpr int PIN_BUZZER        = 2;        // through R4 to Q1, which switches the buzzer; HIGH sounds it
 constexpr int PIN_BUTTON_START  = 35;       // on the board, pressed = LOW: start and stop
 constexpr int PIN_BUTTON_SELECT = 0;        // on the board, pressed = LOW: pick a setting, or ask for a test push
 
@@ -52,11 +57,17 @@ constexpr float METERS_PER_COUNT = 2.0f * PI * WHEEL_RADIUS_M / COUNTS_PER_TURN;
 // To measure it, let a wheel run free at a few voltages and divide volts by rad/s.
 constexpr float MOTOR_KE_V_S_RAD = 0.334f;
 
-// (100 + 20) / 20 = 6 by the resistors' marking, 5.86 measured with a multimeter.
-constexpr float BATTERY_DIVIDER = 5.86f;
+// (100 + 22) / 22 = 5.55 by the resistors' marking. Compare the screen with a multimeter and correct it.
+constexpr float BATTERY_DIVIDER = 5.55f;
 
 // Below this the pack is switched off, not just low. When the board runs from USB, the pin still shows a few volts.
 constexpr float NO_POWER_V = 6.0f;
+
+// The pack is a 3S LiPo with no protection board, so nothing but the firmware keeps it from running flat. A LiPo cell
+// is damaged below about 3.0 V. The voltage sags while the motors pull, so the stop waits for a steady low reading.
+constexpr float LOW_BATTERY_START_V = 10.8f;    // 3.6 V a cell: START is refused below this, charge the pack
+constexpr float LOW_BATTERY_STOP_V  = 10.2f;    // 3.4 V a cell: below this for LOW_BATTERY_STOP_MS the motors stop
+constexpr uint32_t LOW_BATTERY_STOP_MS = 3000;
 
 // --- The control loop ---
 

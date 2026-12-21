@@ -30,6 +30,7 @@ enum class Cut : uint8_t {
     SampleLost,     // the IMU stopped answering
     SamplesMissed,  // too many IMU samples were missed, or the watchdog fired
     NoPower,        // the battery is switched off
+    BatteryEmpty,   // the pack stayed below LOW_BATTERY_STOP_V
     SensorFault,    // see below
 };
 
@@ -38,6 +39,7 @@ enum class Refusal : uint8_t {
     None,
     NoGyroBias,     // the gyroscope's bias is not known yet: keep the robot still for a second
     NoPower,        // the battery is switched off
+    BatteryLow,     // the pack is below LOW_BATTERY_START_V
     NoSample,       // the IMU does not answer
     SensorFault,
 };
